@@ -20,14 +20,19 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@sinclair/typebox": "0.34.48",
-    "sqlite3": "^5.1.7",
-    "zod": "^4.3.6"
+    "@sinclair/typebox": "0.34.48"
   },
   "devDependencies": {
-    "openclaw": "workspace:*"
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.0.0"
   },
   "peerDependencies": {
     "openclaw": "*"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
   }
 }

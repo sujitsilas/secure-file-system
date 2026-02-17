@@ -1,15 +1,15 @@
 /**
  * Personal Vault Extension for OpenClaw
- *
- * Provides secure encrypted storage for personal data with:
- * - AES-256-GCM encryption at rest
- * - Multi-factor authentication
- * - Granular access control
- * - Approval workflows
- * - Secure delivery mechanisms
- * - Audit logging
  */
 
+import { EncryptedVaultStorage, createDefaultVaultConfig, type StorageResult } from "./storage/encrypted-store.js";
+import { VaultAuthManager } from "./auth/auth-manager.js";
+import { ApprovalWorkflow } from "./access/approval-workflow.js";
+import { PermissionEngine } from "./access/permission-engine.js";
+import { DataPackager } from "./delivery/data-packager.js";
+import { SecureTransport } from "./delivery/secure-transport.js";
+
+// Re-export all types and functions
 export { EncryptedVaultStorage, createDefaultVaultConfig } from "./storage/encrypted-store.js";
 export type {
   EncryptedDocument,
@@ -90,51 +90,30 @@ export class PersonalVault {
     this.secureTransport = new SecureTransport(baseUrl);
   }
 
-  /**
-   * Initialize vault with passphrase
-   */
   async initialize(passphrase: string): Promise<StorageResult<void>> {
     return this.storage.initialize(passphrase);
   }
 
-  /**
-   * Get storage instance
-   */
   getStorage(): EncryptedVaultStorage {
     return this.storage;
   }
 
-  /**
-   * Get auth manager instance
-   */
   getAuthManager(): VaultAuthManager {
     return this.authManager;
   }
 
-  /**
-   * Get approval workflow instance
-   */
   getApprovalWorkflow(): ApprovalWorkflow {
     return this.approvalWorkflow;
   }
 
-  /**
-   * Get permission engine instance
-   */
   getPermissionEngine(): PermissionEngine {
     return this.permissionEngine;
   }
 
-  /**
-   * Get data packager instance
-   */
   getDataPackager(): DataPackager {
     return this.dataPackager;
   }
 
-  /**
-   * Get secure transport instance
-   */
   getSecureTransport(): SecureTransport {
     return this.secureTransport;
   }

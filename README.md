@@ -1,14 +1,13 @@
 # Personal Vault Extension for OpenClaw
 
-Secure encrypted personal data vault with granular access control, approval workflows, and multi-factor authentication.
+Production-ready secure encrypted personal data vault with granular access control, approval workflows, and multi-factor authentication.
 
-## Features
+## ✨ Features
 
 ### 🔐 **Enterprise-Grade Encryption**
 - AES-256-GCM encryption at rest
 - Per-document encryption keys
 - Secure key derivation (scrypt/argon2id)
-- Forward secrecy for data transmission
 
 ### 🔑 **Multi-Factor Authentication**
 - Passphrase authentication
@@ -17,8 +16,8 @@ Secure encrypted personal data vault with granular access control, approval work
 - Hardware key (FIDO2) support
 
 ### 📋 **Structured Data Management**
-- **Medical Records**: Vaccinations, prescriptions, lab results, diagnoses
-- **Employment History**: Contracts, performance reviews, certifications
+- **Medical Records**: Vaccinations, prescriptions, lab results
+- **Employment History**: Contracts, certifications, performance reviews
 - **Identity Documents**: Passports, licenses, national IDs
 - **Financial Records**: Bank accounts, tax returns, investments
 
@@ -26,224 +25,90 @@ Secure encrypted personal data vault with granular access control, approval work
 - Request-based access control
 - Time-bound permissions
 - Usage limits
-- Granular field-level access
-
-### 📦 **Secure Delivery**
-- Encrypted data packages
-- Digital signatures for tamper-evidence
-- Multiple delivery methods (portal, email, API, messaging)
-- Watermarking for leak tracing
+- Field-level access restrictions
 
 ### 📊 **Audit Logging**
 - Immutable audit trail
 - All access attempts logged
 - Compliance-ready reporting
-- Breach detection
 
-## Installation
+## 🚀 Quick Start
+
+### Installation
 
 ```bash
-cd extensions/personal-vault
-pnpm install
-pnpm build
+# Clone the plugin
+git clone https://github.com/YOUR-USERNAME/secure-file-system.git
+cd secure-file-system
+
+# Install dependencies
+npm install
+
+# Build the plugin
+npm run build
 ```
 
-## Quick Start
+### Add to OpenClaw
 
-### Initialize Vault
+1. **Copy or symlink** the plugin to your OpenClaw extensions directory:
+   ```bash
+   cp -r /path/to/secure-file-system /path/to/openclaw/extensions/personal-vault
+   ```
 
-```typescript
-import { PersonalVault } from "@openclaw/personal-vault";
+2. **Configure OpenClaw** to load the plugin by adding to your `openclaw.config.json`:
+   ```json
+   {
+     "extensions": [
+       "./extensions/personal-vault/index.ts"
+     ]
+   }
+   ```
 
-const vault = new PersonalVault("~/.openclaw/vault", "https://your-domain.com");
-await vault.initialize("your-secure-passphrase");
-```
+3. **Start OpenClaw** and the vault will be available!
+
+## 💡 Usage Examples
 
 ### Store Medical Record
 
-```typescript
-const storage = vault.getStorage();
-const result = await storage.storeDocument("medical", "vax-covid-1", {
-  recordType: "vaccination",
-  vaccine: "COVID-19",
-  manufacturer: "Pfizer",
-  dose: 1,
-  administeredDate: "2024-01-15",
-  patient: {
-    name: "John Doe",
-    dateOfBirth: "1990-01-01",
-  },
-});
 ```
+"Store my COVID vaccination record from 2024-01-15, manufacturer Pfizer, dose 1"
+```
+
+The agent will use the `VaultStore` tool to securely encrypt and store your data.
+
+### Query Vault
+
+```
+"What medical records do I have in my vault?"
+```
+
+Returns metadata (no sensitive data) about stored records.
 
 ### Request Data Access
 
-```typescript
-const workflow = vault.getApprovalWorkflow();
-await workflow.submitRequest({
-  requestId: "req-123",
-  requester: {
-    id: "employer-abc",
-    name: "ABC Company",
-    email: "hr@abc.com",
-  },
-  category: "medical",
-  fields: ["vaccination"],
-  purpose: "Employment verification",
-  createdAt: Date.now(),
-  expiresAt: Date.now() + 24 * 60 * 60 * 1000,
-});
 ```
+"Create a data request for ABC Company to access my vaccination records for employment verification"
+```
+
+Submits a request that requires approval.
 
 ### Approve Request
 
-```typescript
-await workflow.approveRequest("req-123", "owner", {
-  approved: true,
-  restrictions: {
-    maxUses: 1,
-    validUntil: Date.now() + 7 * 24 * 60 * 60 * 1000,
-  },
-});
+```
+"Approve request req-123 with one-time use restriction"
 ```
 
-### Create Secure Package
+Approves the request with specified restrictions.
 
-```typescript
-const packager = vault.getDataPackager();
-const pkg = await packager.createPackage(
-  "req-123",
-  "hr@abc.com",
-  "medical",
-  ["vaccination"],
-  { /* data */ },
-  {
-    expirationMinutes: 60,
-    oneTimeUse: true,
-    watermark: true,
-  },
-);
-```
+## 🔧 Available Tools
 
-### Deliver Package
+- **VaultStore** - Store personal data securely
+- **VaultQuery** - Search vault contents (metadata only)
+- **VaultRequest** - Submit data access requests
+- **VaultApprove** - Approve/reject access requests
+- **VaultAudit** - View audit logs
 
-```typescript
-const transport = vault.getSecureTransport();
-const delivery = await transport.deliverPackage(pkg.value, {
-  method: "portal",
-  recipient: "hr@abc.com",
-  expirationMinutes: 60,
-});
-
-console.log(`Access URL: ${delivery.accessUrl}`);
-```
-
-## Agent Tools
-
-The vault provides OpenClaw agent tools for natural language interaction:
-
-### VaultStore
-```
-Store my COVID vaccination record from 2024-01-15, manufacturer Pfizer, dose 1
-```
-
-### VaultQuery
-```
-What medical records do I have from the last year?
-```
-
-### VaultRequest
-```
-Create a data request for ABC Company to access my vaccination records for employment verification
-```
-
-### VaultApprove
-```
-Approve request req-123 with one-time use restriction
-```
-
-### VaultAudit
-```
-Show me all vault access attempts from the last month
-```
-
-## CLI Commands
-
-```bash
-# Store data
-openclaw vault store --category medical --file vaccination-record.json
-
-# Query vault
-openclaw vault query --category medical --record-type vaccination
-
-# List pending requests
-openclaw vault requests --status pending
-
-# Approve request
-openclaw vault approve --request-id req-123 --max-uses 1
-
-# View audit log
-openclaw vault audit --since 2024-01-01
-```
-
-## Data Schemas
-
-Each category has a JSON Schema defining required and optional fields:
-
-- `medical.schema.json` - Medical and health records
-- `employment.schema.json` - Employment and professional information
-- `identity.schema.json` - Identity documents
-- `financial.schema.json` - Financial records
-
-## Security Architecture
-
-### Encryption Layers
-
-1. **At-Rest**: AES-256-GCM with per-document keys
-2. **In-Transit**: TLS 1.3 with ephemeral key exchange
-3. **Key Derivation**: Scrypt/Argon2id from user passphrase
-
-### Access Control
-
-1. **Authentication**: Multi-factor (passphrase + device/biometric)
-2. **Authorization**: Role-based + permission engine
-3. **Audit**: Immutable append-only logs
-
-### Privacy Features
-
-- **Data Minimization**: Only requested fields shared
-- **Consent Management**: Explicit approval required
-- **Revocable Access**: Tokens can be revoked anytime
-- **Watermarking**: Track data leaks
-
-## Compliance
-
-Designed for compliance with:
-- **GDPR**: Right to access, right to erasure, consent management
-- **HIPAA**: Medical data encryption and audit logging
-- **CCPA**: Personal information protection
-
-## Development
-
-### Run Tests
-
-```bash
-pnpm test
-```
-
-### Type Check
-
-```bash
-pnpm build
-```
-
-### Watch Mode
-
-```bash
-pnpm dev
-```
-
-## Architecture
+## 📁 Project Structure
 
 ```
 personal-vault/
@@ -253,21 +118,73 @@ personal-vault/
 │   ├── access/           # Access control & workflows
 │   ├── delivery/         # Secure packaging & delivery
 │   ├── tools/            # OpenClaw agent tools
-│   └── schemas/          # Data schemas
-├── openclaw.plugin.json  # Plugin configuration
-└── package.json
+│   ├── index.ts          # Main exports
+│   └── plugin-entry.ts   # Plugin registration
+├── types/                # TypeScript type definitions
+├── index.ts              # Plugin entry point
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-## Contributing
+## 🔒 Security
 
-See the main [OpenClaw contributing guide](../../CONTRIBUTING.md).
+- **Encryption**: AES-256-GCM with per-document keys
+- **Key Derivation**: Scrypt (argon2id supported)
+- **File Permissions**: 0600 for sensitive files, 0700 for directories
+- **Audit Trail**: Immutable logs for compliance
 
-## License
+## 🧪 Development
 
-MIT License - see [LICENSE](../../LICENSE) for details.
+### Watch Mode
 
-## Support
+```bash
+npm run dev
+```
 
-- Documentation: https://docs.openclaw.ai
-- Discord: https://discord.gg/clawd
-- Issues: https://github.com/openclaw/openclaw/issues
+### Testing
+
+```bash
+npm test
+```
+
+### Type Checking
+
+```bash
+npm run build
+```
+
+## 📖 Documentation
+
+- [Installation Guide](INSTALL.md) - Detailed installation instructions
+- [Architecture](ARCHITECTURE.md) - Technical architecture and design
+- [Examples](examples/) - Usage examples
+
+## 🤝 Contributing
+
+Contributions are welcome! Please ensure:
+1. Code passes TypeScript compilation
+2. Follow existing code style
+3. Add tests for new features
+4. Update documentation
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) for details
+
+## 🆘 Support
+
+- **Issues**: [GitHub Issues](https://github.com/YOUR-USERNAME/secure-file-system/issues)
+- **OpenClaw Discord**: https://discord.gg/openclaw
+- **Documentation**: https://docs.openclaw.ai
+
+## 🎯 Compliance
+
+Designed for compliance with:
+- **GDPR**: Right to access, right to erasure, consent management
+- **HIPAA**: Medical data encryption and audit logging
+- **CCPA**: Personal information protection
+
+---
+
+**Note**: Replace `YOUR-USERNAME` with your actual GitHub username before publishing.

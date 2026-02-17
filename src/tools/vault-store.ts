@@ -1,10 +1,11 @@
-import { Type } from "@sinclaw/typebox";
+import { Type } from "@sinclair/typebox";
 import type { AnyAgentTool } from "openclaw/plugin-sdk";
+import type { EncryptedVaultStorage } from "../storage/encrypted-store.js";
 
 /**
  * VaultStore tool for storing personal data
  */
-export function createVaultStoreTool(): AnyAgentTool {
+export function createVaultStoreTool(storage: EncryptedVaultStorage): AnyAgentTool {
   return {
     name: "VaultStore",
     description:
@@ -14,45 +15,34 @@ export function createVaultStoreTool(): AnyAgentTool {
         description: "Data category (medical, employment, identity, financial)",
         enum: ["medical", "employment", "identity", "financial"],
       }),
-      recordType: Type.String({
-        description: "Specific type of record within the category",
+      recordId: Type.String({
+        description: "Unique identifier for this record",
       }),
       data: Type.Object({}, { additionalProperties: true }),
-      attachments: Type.Optional(
-        Type.Array(
-          Type.Object({
-            filename: Type.String(),
-            contentType: Type.String(),
-            data: Type.String({ description: "Base64-encoded file data" }),
-          }),
-        ),
-      ),
-      privacy: Type.Optional(
-        Type.Object({
-          shareable: Type.Boolean({ default: false }),
-          restrictedFields: Type.Optional(Type.Array(Type.String())),
-        }),
-      ),
     }),
     execute: async (args: {
       category: string;
-      recordType: string;
+      recordId: string;
       data: Record<string, unknown>;
-      attachments?: Array<{
-        filename: string;
-        contentType: string;
-        data: string;
-      }>;
-      privacy?: {
-        shareable: boolean;
-        restrictedFields?: string[];
-      };
     }) => {
-      // Implementation would integrate with EncryptedVaultStorage
+      const result = await storage.storeDocument(
+        args.category,
+        args.recordId,
+        JSON.stringify(args.data),
+      );
+
+      if (!result.ok) {
+        return {
+          result: "error",
+          error: result.error,
+        };
+      }
+
       return {
         result: "success",
-        message: `Stored ${args.recordType} in ${args.category} category`,
-        documentId: `${args.category}-${Date.now()}`,
+        message: `Stored record in ${args.category} category`,
+        documentId: result.value.id,
+        created: result.value.metadata.created,
       };
     },
   };

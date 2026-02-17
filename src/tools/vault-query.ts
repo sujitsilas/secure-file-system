@@ -1,54 +1,41 @@
 import { Type } from "@sinclair/typebox";
 import type { AnyAgentTool } from "openclaw/plugin-sdk";
+import type { EncryptedVaultStorage } from "../storage/encrypted-store.js";
 
 /**
  * VaultQuery tool for searching vault contents
  */
-export function createVaultQueryTool(): AnyAgentTool {
+export function createVaultQueryTool(storage: EncryptedVaultStorage): AnyAgentTool {
   return {
     name: "VaultQuery",
     description:
       "Query and search personal data in the vault. Returns metadata only (no sensitive data) without explicit approval.",
     inputSchema: Type.Object({
-      category: Type.Optional(
-        Type.String({
-          description: "Filter by category",
-          enum: ["medical", "employment", "identity", "financial"],
-        }),
-      ),
-      recordType: Type.Optional(
-        Type.String({ description: "Filter by record type" }),
-      ),
-      dateRange: Type.Optional(
-        Type.Object({
-          from: Type.Number({ description: "Start timestamp" }),
-          to: Type.Number({ description: "End timestamp" }),
-        }),
-      ),
-      searchQuery: Type.Optional(
-        Type.String({ description: "Natural language search query" }),
-      ),
+      category: Type.String({
+        description: "Category to query",
+        enum: ["medical", "employment", "identity", "financial"],
+      }),
     }),
-    execute: async (args: {
-      category?: string;
-      recordType?: string;
-      dateRange?: { from: number; to: number };
-      searchQuery?: string;
-    }) => {
-      // Implementation would integrate with EncryptedVaultStorage
-      // and return only metadata (not decrypted content)
+    execute: async (args: { category: string }) => {
+      const result = await storage.listDocuments(args.category);
+
+      if (!result.ok) {
+        return {
+          result: "error",
+          error: result.error,
+        };
+      }
+
       return {
         result: "success",
-        matches: [
-          {
-            documentId: "medical-1234567890",
-            category: "medical",
-            recordType: "vaccination",
-            created: Date.now() - 86400000,
-            modified: Date.now() - 86400000,
-          },
-        ],
-        count: 1,
+        documents: result.value.map((doc) => ({
+          id: doc.id,
+          category: args.category,
+          created: doc.created,
+          modified: doc.modified,
+          size: doc.size,
+        })),
+        count: result.value.length,
       };
     },
   };
